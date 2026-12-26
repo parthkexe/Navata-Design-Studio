@@ -1,54 +1,166 @@
 const header = document.getElementById('header');
-  const hamburger = document.getElementById('hamburger');
-  const mobileMenu = document.getElementById('mobileMenu');
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+const modal = document.getElementById('modal');
+const modalClose = document.querySelector('.modal-close');
+const scrollShapes = [...document.querySelectorAll('[data-scroll-speed]')];
 
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 20) header.classList.add('scrolled');
-    else header.classList.remove('scrolled');
-  });
+let previousFocus = null;
+let scrollFramePending = false;
 
-  hamburger.addEventListener('click', () => {
-    mobileMenu.classList.toggle('open');
-  });
-
-  document.querySelectorAll('.mobile-menu a, nav a').forEach(a => {
-    a.addEventListener('click', () => mobileMenu.classList.remove('open'));
-  });
-
-  const projects = [
-    { img: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=900&q=80', cat: 'Living Room', year: '2025', title: '2 BHK – Chinchwad', desc: 'Modern living room with sophisticated TV unit, ambient lighting, and custom shelving that blends elegance with functionality.' },
-    { img: 'https://images.unsplash.com/photo-1556909172-54557c7e4fb7?w=900&q=80', cat: 'Kitchen', year: '2020', title: '2 BHK – Nanded City', desc: 'Sleek modular kitchen with white cabinets, premium countertops, and smart storage solutions for effortless cooking.' },
-    { img: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=900&q=80', cat: 'Living Room', year: '2022', title: '3 BHK – Sun City Road', desc: 'Spacious living room featuring contemporary furniture, warm tones, and a cohesive design language throughout.' },
-    { img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=900&q=80', cat: 'Study Room', year: '2023', title: 'Study Room Design', desc: 'Productive and serene study space with custom bookshelves, ergonomic setup, and abundant natural light.' },
-  ];
-
-  function openModal(i) {
-    const p = projects[i];
-    document.getElementById('modal-img').src = p.img;
-    document.getElementById('modal-cat').textContent = p.cat;
-    document.getElementById('modal-year').textContent = p.year;
-    document.getElementById('modal-title').textContent = p.title;
-    document.getElementById('modal-desc').textContent = p.desc;
-    document.getElementById('modal').classList.add('open');
+const projects = [
+  {
+    img: 'Baner.png',
+    cat: 'Hall Design',
+    location: 'Baner',
+    title: 'Baner Residence',
+    desc: 'A warm, considered living space designed around natural light, comfortable textures, and practical everyday living.'
+  },
+  {
+    img: 'nanded city bedroom.png',
+    cat: 'Bedroom Design',
+    location: 'Nanded City',
+    title: 'Nanded City Bedroom',
+    desc: 'A calm bedroom interior with a soft neutral palette, layered lighting, and tailored storage.'
+  },
+  {
+    img: '3 BHK - Sun City road- 2022.png',
+    cat: '3 BHK Interior',
+    location: 'Sun City Road',
+    title: 'Sun City Road Residence',
+    desc: 'A cohesive home interior that balances contemporary forms with inviting finishes across a three-bedroom home.'
+  },
+  {
+    img: '24k Opula - Pimple Nilakh.png',
+    cat: 'Kitchen Design',
+    location: 'Pimple Nilakh',
+    title: '24K Opula Kitchen',
+    desc: 'A refined kitchen design with clean lines, generous work surfaces, and thoughtful storage.'
   }
-  function closeModal() { document.getElementById('modal').classList.remove('open'); }
-  function closeModalOutside(e) { if (e.target === document.getElementById('modal')) closeModal(); }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+];
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    const btn = document.getElementById('submitBtn');
-    btn.textContent = 'Sending...';
-    btn.disabled = true;
-    setTimeout(() => {
-      document.getElementById('fname').value = '';
-      document.getElementById('femail').value = '';
-      document.getElementById('fphone').value = '';
-      document.getElementById('fmessage').value = '';
-      btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send Message';
-      btn.disabled = false;
-      const toast = document.getElementById('toast');
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 4000);
-    }, 1200);
+function closeMobileMenu() {
+  if (!mobileMenu || !hamburger) return;
+  mobileMenu.classList.remove('open');
+  mobileMenu.setAttribute('aria-hidden', 'true');
+  hamburger.setAttribute('aria-expanded', 'false');
+  hamburger.setAttribute('aria-label', 'Open navigation menu');
+  document.body.classList.remove('menu-open');
+}
+
+function toggleMobileMenu() {
+  const isOpen = mobileMenu.classList.toggle('open');
+  mobileMenu.setAttribute('aria-hidden', String(!isOpen));
+  hamburger.setAttribute('aria-expanded', String(isOpen));
+  hamburger.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+  document.body.classList.toggle('menu-open', isOpen);
+}
+
+if (hamburger && mobileMenu) {
+  hamburger.addEventListener('click', toggleMobileMenu);
+
+  document.querySelectorAll('.mobile-menu a, nav a').forEach(link => {
+    link.addEventListener('click', closeMobileMenu);
+  });
+
+  document.addEventListener('click', event => {
+    if (mobileMenu.classList.contains('open') &&
+        !mobileMenu.contains(event.target) &&
+        !hamburger.contains(event.target)) {
+      closeMobileMenu();
+    }
+  });
+}
+
+function updateScrollShapes() {
+  scrollFramePending = false;
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const viewportMidpoint = window.innerHeight / 2;
+  scrollShapes.forEach(shape => {
+    const parent = shape.parentElement;
+    const bounds = parent.getBoundingClientRect();
+    if (bounds.bottom < -window.innerHeight * 0.25 || bounds.top > window.innerHeight * 1.25) return;
+
+    const sectionMidpoint = bounds.top + bounds.height / 2;
+    const speed = Number(shape.dataset.scrollSpeed) || 0.08;
+    const offset = (viewportMidpoint - sectionMidpoint) * speed;
+    shape.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+  });
+}
+
+function requestScrollShapeUpdate() {
+  if (scrollFramePending) return;
+  scrollFramePending = true;
+  window.requestAnimationFrame(updateScrollShapes);
+}
+
+window.addEventListener('scroll', () => {
+  if (header) header.classList.toggle('scrolled', window.scrollY > 20);
+  requestScrollShapeUpdate();
+}, { passive: true });
+
+window.addEventListener('resize', requestScrollShapeUpdate, { passive: true });
+requestScrollShapeUpdate();
+
+function openModal(index, trigger) {
+  const project = projects[index];
+  if (!project || !modal) return;
+
+  previousFocus = trigger || document.activeElement;
+  document.getElementById('modal-img').src = project.img;
+  document.getElementById('modal-img').alt = project.title;
+  document.getElementById('modal-cat').textContent = project.cat;
+  document.getElementById('modal-location').textContent = project.location;
+  document.getElementById('modal-title').textContent = project.title;
+  document.getElementById('modal-desc').textContent = project.desc;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-open');
+  modalClose?.focus();
+}
+
+function closeModal() {
+  if (!modal || !modal.classList.contains('open')) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-open');
+  previousFocus?.focus();
+}
+
+function closeModalOutside(event) {
+  if (event.target === modal) closeModal();
+}
+
+document.querySelectorAll('.portfolio-card[role="button"]').forEach(card => {
+  card.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      card.click();
+    }
+  });
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    closeMobileMenu();
+    closeModal();
   }
+});
+
+function handleSubmit(event) {
+  event.preventDefault();
+  const button = document.getElementById('submitBtn');
+  button.textContent = 'Sending...';
+  button.disabled = true;
+
+  setTimeout(() => {
+    document.getElementById('contactForm').reset();
+    button.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send Message';
+    button.disabled = false;
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    window.setTimeout(() => toast.classList.remove('show'), 4000);
+  }, 1200);
+}

@@ -9,6 +9,7 @@
     name="viewport"
     content="width=device-width, initial-scale=1.0"
   >
+  <meta name="theme-color" content="#30234f">
 
   <title>Navata Design Studio</title>
 
@@ -17,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Poppins:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   >
 
@@ -43,7 +44,7 @@
     </a>
 
 
-    <nav>
+    <nav aria-label="Main navigation">
 
       <a href="#home">Home</a>
       <a href="#about">About</a>
@@ -89,7 +90,10 @@
     <button
       class="hamburger"
       id="hamburger"
-      aria-label="Menu"
+      type="button"
+      aria-label="Open navigation menu"
+      aria-controls="mobileMenu"
+      aria-expanded="false"
     >
 
       <span></span>
@@ -107,7 +111,7 @@
      MOBILE MENU
 ===================================================== -->
 
-<div class="mobile-menu" id="mobileMenu">
+<div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Mobile navigation" aria-hidden="true">
 
   <a href="#home">Home</a>
   <a href="#about">About</a>
@@ -133,6 +137,12 @@
 <section id="home">
 
   <div class="hero-overlay"></div>
+
+  <div class="hero-shapes" aria-hidden="true">
+    <span class="scroll-shape hero-shape hero-shape--one" data-scroll-speed="0.11"></span>
+    <span class="scroll-shape hero-shape hero-shape--two" data-scroll-speed="0.07"></span>
+    <span class="scroll-shape hero-shape hero-shape--three" data-scroll-speed="0.14"></span>
+  </div>
 
   <div class="hero-content">
 
@@ -220,8 +230,8 @@
       </div>
 
       <div>
-        <div class="stat-num">5+</div>
-        <div class="stat-label">Years</div>
+        <div class="stat-num">13+</div>
+        <div class="stat-label">Years Experience</div>
       </div>
 
       <div>
@@ -273,6 +283,7 @@
 ===================================================== -->
 
 <section id="about">
+  <span class="scroll-shape section-shape" data-scroll-speed="0.08" aria-hidden="true"></span>
 
   <div class="container">
 
@@ -440,6 +451,7 @@
 ===================================================== -->
 
 <section id="services">
+  <span class="scroll-shape section-shape" data-scroll-speed="0.11" aria-hidden="true"></span>
 
   <div class="container">
 
@@ -600,6 +612,7 @@
 
 
     <div class="cta-box">
+      <span class="scroll-shape cta-shape" data-scroll-speed="0.13" aria-hidden="true"></span>
 
       <span class="cta-label">
         READY WHEN YOU ARE
@@ -647,6 +660,7 @@
 ===================================================== -->
 
 <section id="portfolio">
+  <span class="scroll-shape section-shape" data-scroll-speed="0.07" aria-hidden="true"></span>
 
   <div class="container">
 
@@ -674,7 +688,10 @@
 
       <div
         class="portfolio-card"
-        onclick="openModal(0)"
+        role="button"
+        tabindex="0"
+        aria-haspopup="dialog"
+        onclick="openModal(0, event.currentTarget)"
       >
 
         <div class="portfolio-img-wrap">
@@ -682,6 +699,8 @@
           <img
             src="Baner.png"
             alt="Baner"
+            loading="lazy"
+            decoding="async"
           >
 
           <div class="portfolio-overlay">
@@ -714,7 +733,10 @@
 
       <div
         class="portfolio-card"
-        onclick="openModal(1)"
+        role="button"
+        tabindex="0"
+        aria-haspopup="dialog"
+        onclick="openModal(1, event.currentTarget)"
       >
 
         <div class="portfolio-img-wrap">
@@ -722,6 +744,8 @@
           <img
             src="nanded city bedroom.png"
             alt="2 BHK Nanded City"
+            loading="lazy"
+            decoding="async"
           >
 
           <div class="portfolio-overlay">
@@ -754,7 +778,10 @@
 
       <div
         class="portfolio-card"
-        onclick="openModal(2)"
+        role="button"
+        tabindex="0"
+        aria-haspopup="dialog"
+        onclick="openModal(2, event.currentTarget)"
       >
 
         <div class="portfolio-img-wrap">
@@ -762,6 +789,8 @@
           <img
             src="3 BHK - Sun City road- 2022.png"
             alt="3 BHK Sun City Road"
+            loading="lazy"
+            decoding="async"
           >
 
           <div class="portfolio-overlay">
@@ -794,14 +823,19 @@
 
       <div
         class="portfolio-card"
-        onclick="openModal(3)"
+        role="button"
+        tabindex="0"
+        aria-haspopup="dialog"
+        onclick="openModal(3, event.currentTarget)"
       >
 
         <div class="portfolio-img-wrap">
 
           <img
             src="24k Opula - Pimple Nilakh.png"
-            alt="Study Room Design"
+            alt="Kitchen design at Pimple Nilakh"
+            loading="lazy"
+            decoding="async"
           >
 
           <div class="portfolio-overlay">
@@ -844,6 +878,10 @@
 <div
   class="modal-backdrop"
   id="modal"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="modal-title"
   onclick="closeModalOutside(event)"
 >
 
@@ -859,6 +897,7 @@
 
     <button
       class="modal-close"
+      type="button"
       onclick="closeModal()"
       aria-label="Close"
     >
@@ -875,9 +914,9 @@
           id="modal-cat"
         ></span>
 
-        <span
-          class="modal-year"
-          id="modal-year"
+          <span
+          class="modal-location"
+          id="modal-location"
         ></span>
 
       </div>
@@ -899,6 +938,7 @@
 ===================================================== -->
 
 <section id="testimonials">
+  <span class="scroll-shape section-shape" data-scroll-speed="0.09" aria-hidden="true"></span>
 
   <div class="container">
 
@@ -1049,6 +1089,7 @@
 ===================================================== -->
 
 <section id="contact">
+  <span class="scroll-shape section-shape" data-scroll-speed="0.08" aria-hidden="true"></span>
 
   <div class="container">
 
@@ -1271,7 +1312,7 @@
 
           <div class="form-group">
 
-            <label>
+            <label for="fname">
               Your Name *
             </label>
 
@@ -1280,6 +1321,7 @@
               placeholder="Enter your name"
               required
               id="fname"
+              name="name"
             >
 
           </div>
@@ -1287,7 +1329,7 @@
 
           <div class="form-group">
 
-            <label>
+            <label for="femail">
               Email Address *
             </label>
 
@@ -1296,6 +1338,7 @@
               placeholder="your@email.com"
               required
               id="femail"
+              name="email"
             >
 
           </div>
@@ -1303,7 +1346,7 @@
 
           <div class="form-group">
 
-            <label>
+            <label for="fphone">
               Phone Number *
             </label>
 
@@ -1312,6 +1355,7 @@
               placeholder="+91 XXXXX XXXXX"
               required
               id="fphone"
+              name="phone"
             >
 
           </div>
@@ -1319,7 +1363,7 @@
 
           <div class="form-group">
 
-            <label>
+            <label for="fmessage">
               Your Message *
             </label>
 
@@ -1327,6 +1371,7 @@
               placeholder="Tell us about your project..."
               required
               id="fmessage"
+              name="message"
             ></textarea>
 
           </div>
